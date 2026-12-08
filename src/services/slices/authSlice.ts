@@ -56,3 +56,5 @@ export const authSlice = createSlice({
 
 export const { selectUser, selectIsAuthChecked } = authSlice.selectors;
 export const { setIsAuthChecked, setUser } = authSlice.actions;
+
+export default authSlice.reducer;

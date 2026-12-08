@@ -85,3 +85,5 @@ export const selectTotalPrice = createSelector(
     return sum;
   }
 );
+
+export default constructorSlice.reducer;

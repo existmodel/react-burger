@@ -35,3 +35,4 @@ export const ingredientsSlice = createSlice({
 
 export const { openOrderModal, closeOrderModal, setOrderNumber } =
   ingredientsSlice.actions;
+export default ingredientsSlice.reducer;
