@@ -79,6 +79,7 @@ export const BurgerConstructor = (): React.JSX.Element => {
   return (
     <section
       className={styles.burger_constructor}
+      data-testid="dropTarget"
       ref={(node) => {
         dropTarget(node);
       }}
@@ -145,6 +146,7 @@ export const BurgerConstructor = (): React.JSX.Element => {
           type="primary"
           htmlType="button"
           disabled={isLoading || !bun}
+          data-testid="orderButton"
           onClick={() => {
             void handleOrderClick();
           }}

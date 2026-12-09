@@ -34,10 +34,15 @@ export const Modal = ({ title, onClose, children }: TModalProps): React.JSX.Elem
   return ReactDOM.createPortal(
     <>
       <ModalOverlay onClose={onClose} />
-      <div className={`${styles.modal} pl-10 pr-10 `}>
+      <div className={`${styles.modal} pl-10 pr-10 `} data-testid="modal">
         <header className={styles.modalHeader}>
           {title && <h2 className="text text_type_main-large mt-10">{title}</h2>}
-          <button type="button" onClick={onClose} className={`${styles.closeButton}`}>
+          <button
+            type="button"
+            onClick={onClose}
+            data-testid="closeButton"
+            className={`${styles.closeButton}`}
+          >
             <CloseIcon type="primary" />
           </button>
         </header>
