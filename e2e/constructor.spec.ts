@@ -2,6 +2,8 @@ import { test, expect } from '@playwright/test';
 
 const BUN_ID = '643d69a5c3f7b9001cfa093c';
 const FILLING_ID = '643d69a5c3f7b9001cfa093e';
+const BUN_NAME = 'Краторная булка N-200i';
+const FILLING_NAME = 'Филе Люминесцентного тетраодонтимформа';
 
 test('пользователь собирает бургер и оформляет заказ', async ({ page }) => {
   const dropTarget = page.getByTestId('dropTarget');
@@ -10,9 +12,7 @@ test('пользователь собирает бургер и оформляе
   const orderNumber = page.getByTestId('orderId');
   const bunCard = page.getByTestId(`card-${BUN_ID}`);
   const fillingCard = page.getByTestId(`card-${FILLING_ID}`);
-  const fillingInConstructor = dropTarget.getByText(
-    'Филе Люминесцентного тетраодонтимформа'
-  );
+  const fillingInConstructor = dropTarget.getByText(FILLING_NAME);
 
   await page.addInitScript(() => {
     localStorage.setItem('accessToken', 'Bearer test-access-token');
@@ -24,22 +24,22 @@ test('пользователь собирает бургер и оформляе
     update: false,
   });
 
-  await page.goto('http://localhost:5173');
+  await page.goto('/');
 
   await expect(page.getByText('Соберите бургер')).toBeVisible();
 
-  await expect(page.getByText('Краторная булка N-200i')).toBeVisible();
+  await expect(page.getByText(BUN_NAME)).toBeVisible();
 
   await bunCard.click();
   await expect(modal).toBeVisible();
-  await expect(modal.getByText('Краторная булка N-200i')).toBeVisible();
+  await expect(modal.getByText(BUN_NAME)).toBeVisible();
 
   await closeButton.click();
   await expect(modal).toBeHidden();
 
   await bunCard.dragTo(dropTarget);
 
-  await expect(dropTarget.getByText('Краторная булка N-200i')).toHaveCount(2);
+  await expect(dropTarget.getByText(BUN_NAME)).toHaveCount(2);
 
   await fillingCard.scrollIntoViewIfNeeded();
 

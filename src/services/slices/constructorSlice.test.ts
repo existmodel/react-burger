@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 
 import constructorReducer, {
+  initialState,
   addIngredient,
   removeIngredient,
   clearConstructor,
@@ -46,48 +47,33 @@ const filling3: TConstructorIngredient = { ...testIngredient, id: 'filling3' };
 describe('constructorSlice', () => {
   it('должен возвращать начальное состояние', () => {
     const result = constructorReducer(undefined, { type: '' });
-    expect(result).toEqual({
-      bun: null,
-      fillings: [],
-    });
+    expect(result).toEqual(initialState);
   });
 
   it('должен добавлять булку', () => {
-    const startState = {
-      bun: null,
-      fillings: [],
-    };
-
-    const result = constructorReducer(startState, addIngredient(testBun));
+    const result = constructorReducer(initialState, addIngredient(testBun));
     expect(result.bun?._id).toBe(testBun._id);
-    expect(result.fillings).toBe(startState.fillings);
+    expect(result.fillings).toBe(initialState.fillings);
   });
 
   it('должен добавлять ингредиент', () => {
-    const startState = {
-      bun: null,
-      fillings: [],
-    };
-
-    const result = constructorReducer(startState, addIngredient(testIngredient));
-    expect(result.bun).toBe(startState.bun);
-    expect(result.fillings.length).toBe(startState.fillings.length + 1);
+    const result = constructorReducer(initialState, addIngredient(testIngredient));
+    expect(result.bun).toBe(initialState.bun);
+    expect(result.fillings.length).toBe(initialState.fillings.length + 1);
     expect(result.fillings[0]._id).toBe(testIngredient._id);
   });
 
   it('должен удалять ингредиент', () => {
-    const startState = {
-      bun: null,
-      fillings: [filling1, filling2],
-    };
+    const startState = { ...initialState, fillings: [filling1, filling2] };
 
     const result = constructorReducer(startState, removeIngredient(filling1.id));
     expect(result.fillings.length).toBe(startState.fillings.length - 1);
-    expect(result.fillings[0]._id).toBe(filling2._id);
+    expect(result.fillings[0].id).toBe(filling2.id);
   });
 
   it('должен перемещать ингредиент', () => {
     const startState = {
+      ...initialState,
       bun: testBun,
       fillings: [filling1, filling2, filling3],
     };
@@ -102,14 +88,12 @@ describe('constructorSlice', () => {
 
   it('должен очищать конструктор', () => {
     const startState = {
+      ...initialState,
       bun: testBun,
       fillings: [filling1, filling2],
     };
 
     const result = constructorReducer(startState, clearConstructor());
-    expect(result).toEqual({
-      bun: null,
-      fillings: [],
-    });
+    expect(result).toEqual(initialState);
   });
 });

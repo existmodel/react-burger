@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 
-import authReducer, { setUser, setIsAuthChecked } from './authSlice';
+import authReducer, { initialState, setUser, setIsAuthChecked } from './authSlice';
 
 import type { TUser } from '@utils/types';
 
@@ -9,83 +9,61 @@ const testUser: TUser = {
   name: 'Alex',
 };
 
+const MUTATION_FULFILLED = 'authApi/executeMutation/fulfilled';
+
+const newTestUser: TUser = { ...testUser, name: 'Bob' };
+
+const loggedInState = { user: testUser, isAuthChecked: true };
+
 describe('authSlice', () => {
   it('должен возвращать начальное состояние', () => {
     const result = authReducer(undefined, { type: '' });
-    expect(result).toEqual({
-      user: null,
-      isAuthChecked: false,
-    });
+    expect(result).toEqual(initialState);
   });
 
   it('должен записать пользователя', () => {
-    const startState = {
-      user: null,
-      isAuthChecked: false,
-    };
-    const result = authReducer(startState, setUser(testUser));
+    const result = authReducer(initialState, setUser(testUser));
     expect(result.user).toEqual(testUser);
   });
 
   it('должен удалить пользователя', () => {
-    const startState = {
-      user: testUser,
-      isAuthChecked: true,
-    };
-    const result = authReducer(startState, setUser(null));
+    const result = authReducer(loggedInState, setUser(null));
     expect(result.user).toBeNull();
   });
 
   it('должен отмечать, что проверка авторизации завершена', () => {
-    const startState = {
-      user: null,
-      isAuthChecked: false,
-    };
-    const result = authReducer(startState, setIsAuthChecked(true));
+    const result = authReducer(initialState, setIsAuthChecked(true));
     expect(result.isAuthChecked).toBe(true);
   });
 
   it('должен войти в профиль', () => {
-    const startState = {
-      user: null,
-      isAuthChecked: false,
-    };
-
     const loginAction = {
-      type: 'authApi/executeMutation/fulfilled',
+      type: MUTATION_FULFILLED,
       payload: testUser,
 
       meta: {
         arg: { endpointName: 'login' },
       },
     };
-    const result = authReducer(startState, loginAction);
+    const result = authReducer(initialState, loginAction);
     expect(result.user).toEqual(testUser);
     expect(result.isAuthChecked).toBe(true);
   });
 
   it('должен зарегистрировать пользователя', () => {
-    const startState = {
-      user: null,
-      isAuthChecked: false,
-    };
     const registerAction = {
-      type: 'authApi/executeMutation/fulfilled',
+      type: MUTATION_FULFILLED,
       payload: testUser,
       meta: {
         arg: { endpointName: 'register' },
       },
     };
-    const result = authReducer(startState, registerAction);
+    const result = authReducer(initialState, registerAction);
     expect(result.user).toEqual(testUser);
     expect(result.isAuthChecked).toBe(true);
   });
 
   it('должен получить пользователя', () => {
-    const startState = {
-      user: null,
-      isAuthChecked: false,
-    };
     const getUserAction = {
       type: 'authApi/executeQuery/fulfilled',
       payload: testUser,
@@ -93,44 +71,32 @@ describe('authSlice', () => {
         arg: { endpointName: 'getUser' },
       },
     };
-    const result = authReducer(startState, getUserAction);
+    const result = authReducer(initialState, getUserAction);
     expect(result.user).toEqual(testUser);
     expect(result.isAuthChecked).toBe(false);
   });
 
   it('должен выйти из профиля', () => {
-    const startState = {
-      user: testUser,
-      isAuthChecked: true,
-    };
     const logoutAction = {
-      type: 'authApi/executeMutation/fulfilled',
+      type: MUTATION_FULFILLED,
       meta: {
         arg: { endpointName: 'logout' },
       },
     };
-    const result = authReducer(startState, logoutAction);
-    expect(result.user).toEqual(null);
+    const result = authReducer(loggedInState, logoutAction);
+    expect(result.user).toBeNull();
     expect(result.isAuthChecked).toBe(true);
   });
 
   it('должен обновить данные пользователя', () => {
-    const newTestUser: TUser = {
-      email: 'look@gmail.com',
-      name: 'Alex',
-    };
-    const startState = {
-      user: testUser,
-      isAuthChecked: true,
-    };
     const updateUserAction = {
-      type: 'authApi/executeMutation/fulfilled',
+      type: MUTATION_FULFILLED,
       payload: newTestUser,
       meta: {
         arg: { endpointName: 'updateUser' },
       },
     };
-    const result = authReducer(startState, updateUserAction);
+    const result = authReducer(loggedInState, updateUserAction);
     expect(result.user).toEqual(newTestUser);
     expect(result.isAuthChecked).toBe(true);
   });

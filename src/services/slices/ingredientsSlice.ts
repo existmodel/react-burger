@@ -2,7 +2,7 @@ import { createSlice } from '@reduxjs/toolkit';
 
 import type { TIngredient } from '@utils/types';
 
-const initialState: TIngredientsState = {
+export const initialState: TIngredientsState = {
   selectedIngredient: null,
   isOrderModalOpen: false,
   orderNumber: null,
