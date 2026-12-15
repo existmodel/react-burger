@@ -1,6 +1,19 @@
 import { test, expect } from '@playwright/test';
 
+const BUN_ID = '643d69a5c3f7b9001cfa093c';
+const FILLING_ID = '643d69a5c3f7b9001cfa093e';
+
 test('пользователь собирает бургер и оформляет заказ', async ({ page }) => {
+  const dropTarget = page.getByTestId('dropTarget');
+  const modal = page.getByTestId('modal');
+  const closeButton = page.getByTestId('closeButton');
+  const orderNumber = page.getByTestId('orderId');
+  const bunCard = page.getByTestId(`card-${BUN_ID}`);
+  const fillingCard = page.getByTestId(`card-${FILLING_ID}`);
+  const fillingInConstructor = dropTarget.getByText(
+    'Филе Люминесцентного тетраодонтимформа'
+  );
+
   await page.addInitScript(() => {
     localStorage.setItem('accessToken', 'Bearer test-access-token');
     localStorage.setItem('refreshToken', 'test-refresh-token');
@@ -17,38 +30,36 @@ test('пользователь собирает бургер и оформляе
 
   await expect(page.getByText('Краторная булка N-200i')).toBeVisible();
 
-  await page.getByTestId('card-643d69a5c3f7b9001cfa093c').click();
-  await expect(page.getByText('Детали ингредиента')).toBeVisible();
-  await expect(
-    page.getByTestId('modal').getByText('Краторная булка N-200i')
-  ).toBeVisible();
+  await bunCard.click();
+  await expect(modal).toBeVisible();
+  await expect(modal.getByText('Краторная булка N-200i')).toBeVisible();
 
-  await page.getByTestId('closeButton').click();
-  await expect(page.getByText('Детали ингредиента')).toBeHidden();
+  await closeButton.click();
+  await expect(modal).toBeHidden();
 
-  await page
-    .getByTestId('card-643d69a5c3f7b9001cfa093c')
-    .dragTo(page.getByTestId('dropTarget'));
+  await bunCard.dragTo(dropTarget);
 
-  await expect(
-    page.getByTestId('dropTarget').getByText('Краторная булка N-200i')
-  ).toHaveCount(2);
-
-  const fillingCard = page.getByTestId('card-643d69a5c3f7b9001cfa093e');
-  const dropTarget = page.getByTestId('dropTarget');
+  await expect(dropTarget.getByText('Краторная булка N-200i')).toHaveCount(2);
 
   await fillingCard.scrollIntoViewIfNeeded();
 
-  await fillingCard.hover();
-  await page.mouse.down();
-  await dropTarget.hover();
-  await dropTarget.hover();
-  await page.mouse.up();
+  //   await fillingCard.hover();
+  //   await page.mouse.down();
+  //   await dropTarget.hover();
+  //   await dropTarget.hover();
+  //   await page.mouse.up();
 
-  await expect(
-    page.getByTestId('dropTarget').getByText('Филе Люминесцентного тетраодонтимформа')
-  ).toBeVisible();
+  //   await expect(fillingInConstructor).toBeVisible();
+  // тесты падали примерно 3 раза из 10: днд не засчитывал перетаскивание, поэтому добавила повтор через toPass
+  await expect(async () => {
+    if ((await fillingInConstructor.count()) === 0) {
+      await fillingCard.dragTo(dropTarget);
+    }
+    await expect(fillingInConstructor).toBeVisible({ timeout: 1000 });
+  }).toPass({ timeout: 10000 });
 
   await page.getByTestId('orderButton').click();
-  await expect(page.getByTestId('orderId')).toHaveText('105944');
+  await expect(orderNumber).toHaveText('105944');
+  await closeButton.click();
+  await expect(orderNumber).toBeHidden();
 });
