@@ -30,6 +30,7 @@ export const IngredientCard = ({
     <li
       style={{ opacity: isDragging ? 0.4 : 1 }}
       className={`${styles.card} pl-4 pr-4 `}
+      data-testid={`card-${ingredient._id}`}
       ref={(node) => {
         dragRef(node);
       }}

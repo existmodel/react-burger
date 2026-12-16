@@ -10,7 +10,7 @@ type TUserState = {
   isAuthChecked: boolean;
 };
 
-const initialState: TUserState = {
+export const initialState: TUserState = {
   user: null,
   isAuthChecked: false,
 };
@@ -56,3 +56,5 @@ export const authSlice = createSlice({
 
 export const { selectUser, selectIsAuthChecked } = authSlice.selectors;
 export const { setIsAuthChecked, setUser } = authSlice.actions;
+
+export default authSlice.reducer;

@@ -9,7 +9,7 @@ import type {
   TConstructorState,
 } from '@utils/types';
 
-const initialState: TConstructorState = {
+export const initialState: TConstructorState = {
   bun: null,
   fillings: [],
 };
@@ -85,3 +85,5 @@ export const selectTotalPrice = createSelector(
     return sum;
   }
 );
+
+export default constructorSlice.reducer;

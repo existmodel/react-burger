@@ -19,7 +19,9 @@
     "preview": "vite preview",
     "stylelint": "stylelint \"./src/**/*.css\" --config stylelint.config.ts --fix",
     "test": "vitest",
-    "test:ui": "vitest --ui"
+    "test:ui": "vitest --ui",
+    "coverage": "vitest --coverage",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@babel/runtime": "^7.28.4",
